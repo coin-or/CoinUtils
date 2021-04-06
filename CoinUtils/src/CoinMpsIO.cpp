@@ -479,7 +479,7 @@ void CoinMpsCardReader::strcpyAndCompress(char *to, const char *from, int maxLen
   int limit = maxLength - 1;
 
   for (i = 0; i < n && nto < limit; i++) {
-    if (from[i] != ' ') {
+    if (from[i] != ' ' && from[i] != '\t') {
       to[nto++] = from[i];
     }
   }
