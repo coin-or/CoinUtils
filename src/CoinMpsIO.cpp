@@ -214,7 +214,8 @@ double CoinMpsCardReader::osi_strtod(char *ptr, char **output)
     while (*ptr == ' ' || *ptr == '\t')
       ptr++;
     if (*ptr == '=') {
-      strcpy(valueString_, ptr);
+      strncpy(valueString_, ptr, COIN_MAX_FIELD_LENGTH - 1);
+      valueString_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
 #define STRING_VALUE -1.234567e-101
       value = STRING_VALUE;
       *output = ptr + strlen(ptr);
@@ -379,7 +380,8 @@ CoinMpsCardReader::readToNextSection()
         if (nextBlank) {
           save = *nextBlank;
           *nextBlank = '\0';
-          strcpy(columnName_, next);
+          strncpy(columnName_, next, COIN_MAX_FIELD_LENGTH - 1);
+          columnName_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
           *nextBlank = save;
           if (strstr(nextBlank, "FREEIEEE")) {
             freeFormat_ = true;
@@ -411,7 +413,8 @@ CoinMpsCardReader::readToNextSection()
             }
           }
         } else {
-          strcpy(columnName_, next);
+          strncpy(columnName_, next, COIN_MAX_FIELD_LENGTH - 1);
+          columnName_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
         }
       } else {
         strcpy(columnName_, "no_name");
@@ -465,18 +468,20 @@ CoinMpsCardReader::~CoinMpsCardReader()
   delete input_;
 }
 
-void CoinMpsCardReader::strcpyAndCompress(char *to, const char *from)
+void CoinMpsCardReader::strcpyAndCompress(char *to, const char *from, int maxLength)
 {
   int n = static_cast< int >(strlen(from));
   int i;
   int nto = 0;
+  // leave room for the trailing null; never write past to[maxLength-1]
+  int limit = maxLength - 1;
 
-  for (i = 0; i < n; i++) {
+  for (i = 0; i < n && nto < limit; i++) {
     if (from[i] != ' ' && from[i] != '\t') {
       to[nto++] = from[i];
     }
   }
-  if (!nto)
+  if (!nto && limit > 0)
     to[nto++] = ' ';
   to[nto] = '\0';
 }
@@ -633,7 +638,7 @@ CoinMpsCardReader::nextField()
                   *nextBlank = '\0';
                 }
               }
-              strcpyAndCompress(columnName_, next);
+              strcpyAndCompress(columnName_, next, COIN_MAX_FIELD_LENGTH);
 	      if (next-card_!=4)
 		freeFormat_ = true; // free format
               if (nextBlank) {
@@ -688,7 +693,7 @@ CoinMpsCardReader::nextField()
                   *nextBlank = '\0';
                 }
               }
-              strcpyAndCompress(rowName_, next);
+              strcpyAndCompress(rowName_, next, COIN_MAX_FIELD_LENGTH);
               if (nextBlank) {
                 *nextBlank = save;
                 // on to next
@@ -778,7 +783,7 @@ CoinMpsCardReader::nextField()
               *nextBlank = '\0';
             }
           }
-          strcpyAndCompress(rowName_, next);
+          strcpyAndCompress(rowName_, next, COIN_MAX_FIELD_LENGTH);
           if (nextBlank) {
             *nextBlank = save;
             // on to next
@@ -877,7 +882,7 @@ CoinMpsCardReader::nextField()
         *nextBlank = '\0';
       }
     }
-    strcpyAndCompress(rowName_, next);
+    strcpyAndCompress(rowName_, next, COIN_MAX_FIELD_LENGTH);
     // on to next
     if (nextBlank) {
       *nextBlank = save;
@@ -994,10 +999,13 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
             next++;
           if (next) {
             int length = static_cast< int >(next - position_);
+            if (length > COIN_MAX_FIELD_LENGTH - 1)
+              length = COIN_MAX_FIELD_LENGTH - 1;
             strncpy(columnName_, position_, length);
             columnName_[length] = '\0';
           } else {
-            strcpy(columnName_, position_);
+            strncpy(columnName_, position_, COIN_MAX_FIELD_LENGTH - 1);
+            columnName_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
             next = eol_;
           }
           position_ = next;
@@ -1027,10 +1035,13 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
             next++;
           if (next) {
             int length = static_cast< int >(next - position_);
+            if (length > COIN_MAX_FIELD_LENGTH - 1)
+              length = COIN_MAX_FIELD_LENGTH - 1;
             strncpy(rowName_, position_, length);
             rowName_[length] = '\0';
           } else {
-            strcpy(rowName_, position_);
+            strncpy(rowName_, position_, COIN_MAX_FIELD_LENGTH - 1);
+            rowName_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
             next = eol_;
           }
           value_ = -1.0e100;
@@ -1075,10 +1086,12 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
                 value_ = -1.0;
               position_ = next;
             } else if ((*next >= '0' && *next <= '9') || *next == '+' || *next == '-') {
-              rowName_[put++] = *next;
+              if (put < COIN_MAX_FIELD_LENGTH - 1)
+                rowName_[put++] = *next;
               next++;
               while (*next != ' ' && *next != '\t' && *next != '*') {
-                rowName_[put++] = *next;
+                if (put < COIN_MAX_FIELD_LENGTH - 1)
+                  rowName_[put++] = *next;
                 next++;
               }
               assert(*next == '*');
@@ -1093,12 +1106,16 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
           } else {
             // number
             char *next = nextBlankOr(position_);
+            if (!next)
+              next = eol_;
             // but could be *
             char *next2 = strchr(position_, '*');
             if (next2 && next2 - position_ < next - position_) {
               next = next2;
             }
             int length = static_cast< int >(next - position_);
+            if (length > COIN_MAX_FIELD_LENGTH - 1)
+              length = COIN_MAX_FIELD_LENGTH - 1;
             strncpy(rowName_, position_, length);
             rowName_[length] = '\0';
             value_ = -1.0e100;
@@ -1123,10 +1140,13 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
             char *next = nextBlankOr(position_);
             if (next) {
               int length = static_cast< int >(next - position_);
+              if (length > COIN_MAX_FIELD_LENGTH - 1)
+                length = COIN_MAX_FIELD_LENGTH - 1;
               strncpy(columnName_, position_, length);
               columnName_[length] = '\0';
             } else {
-              strcpy(columnName_, position_);
+              strncpy(columnName_, position_, COIN_MAX_FIELD_LENGTH - 1);
+              columnName_[COIN_MAX_FIELD_LENGTH - 1] = '\0';
               next = eol_;
             }
             position_ = next;
@@ -1153,7 +1173,11 @@ int CoinMpsCardReader::nextGmsField(int expectedType)
         if (nextChar == '=') {
           returnCode = 0;
           char *next = nextBlankOr(position_);
+          if (!next)
+            next = eol_;
           int length = static_cast< int >(next - position_);
+          if (length > COIN_MAX_FIELD_LENGTH - 1)
+            length = COIN_MAX_FIELD_LENGTH - 1;
           strncpy(rowName_, position_, length);
           rowName_[length] = '\0';
           position_ = next;
@@ -1646,7 +1670,7 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
       // Correct format has min/max on next card
       const char *thisCard = cardReader_->card();
       char temp[80];
-      cardReader_->strcpyAndCompress(temp,cardReader_->card());
+      cardReader_->strcpyAndCompress(temp, cardReader_->card(), sizeof(temp));
       bool onSameCard = false;
       if (strlen(temp)>10) {
 	onSameCard = true;
@@ -1682,7 +1706,7 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
       // Correct format has objective name on next card
       const char *thisCard = cardReader_->card();
       char temp[80];
-      cardReader_->strcpyAndCompress(temp,cardReader_->card());
+      cardReader_->strcpyAndCompress(temp, cardReader_->card(), sizeof(temp));
       bool onSameCard = false;
       if (strlen(temp)>9) {
 	onSameCard = true;
@@ -2975,10 +2999,10 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
     if (numberSC) {
       char generalPrint[100];
       if (!numberSC_int)
-        sprintf(generalPrint, "%d semi-continuous variables - report odd behavior",
+        snprintf(generalPrint, sizeof(generalPrint), "%d semi-continuous variables - report odd behavior",
           numberSC);
       else
-        sprintf(generalPrint, "%d semi-continuous variables (%d integer!) - be wary",
+        snprintf(generalPrint, sizeof(generalPrint), "%d semi-continuous variables (%d integer!) - be wary",
           numberSC, numberSC_int);
       handler_->message(COIN_GENERAL_INFO, messages_) << generalPrint << CoinMessageEol;
     }
@@ -3498,8 +3522,9 @@ int CoinMpsIO::readGms(int & /*numberSets*/, CoinSet **& /*sets*/)
         element[numberElements_++] = value;
       } else {
         // may be string
-        char temp[100];
-        strcpy(temp, cardReader_->columnName());
+        char temp[COIN_MAX_FIELD_LENGTH];
+        strncpy(temp, cardReader_->columnName(), COIN_MAX_FIELD_LENGTH - 1);
+        temp[COIN_MAX_FIELD_LENGTH - 1] = '\0';
         char *ast = strchr(temp, '*');
         if (!ast) {
           assert(iColumn >= 0);
@@ -3511,15 +3536,15 @@ int CoinMpsIO::readGms(int & /*numberSets*/, CoinSet **& /*sets*/)
           else
             iColumn = findHash(ast + 1, 1);
           assert(iColumn >= 0);
-          char temp2[100];
+          char temp2[COIN_MAX_FIELD_LENGTH + 32];
           temp2[0] = '\0';
           double value = cardReader_->value();
           if (value && value != 1.0)
-            sprintf(temp2, "%g*", value);
+            snprintf(temp2, sizeof(temp2), "%g*", value);
           if (allowStringElements_ == 1)
-            strcat(temp2, ast + 1);
+            strncat(temp2, ast + 1, sizeof(temp2) - strlen(temp2) - 1);
           else
-            strcat(temp2, temp);
+            strncat(temp2, temp, sizeof(temp2) - strlen(temp2) - 1);
           addString(i, iColumn, temp2);
         }
       }

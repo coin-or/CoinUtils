@@ -258,7 +258,7 @@ public:
   /// type - 0 normal, 1 INTEL IEEE, 2 other IEEE
   double osi_strtod(char *ptr, char **output, int type);
   /// remove blanks
-  static void strcpyAndCompress(char *to, const char *from);
+  static void strcpyAndCompress(char *to, const char *from, int maxLength);
   ///
   static char *nextBlankOr(char *image);
   /// For strings
