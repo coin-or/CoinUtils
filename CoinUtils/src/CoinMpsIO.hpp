@@ -251,7 +251,10 @@ public:
   //@{
   /// type - 0 normal, 1 INTEL IEEE, 2 other IEEE
   double osi_strtod(char *ptr, char **output, int type);
-  /// remove blanks
+  /// remove blanks, writing at most maxLength characters (with the null)
+  static void strcpyAndCompress(char *to, const char *from, int maxLength);
+  /** remove blanks, with no bound on to (kept for binary compatibility
+      with earlier 2.11 releases; use the form with maxLength) */
   static void strcpyAndCompress(char *to, const char *from);
   ///
   static char *nextBlankOr(char *image);

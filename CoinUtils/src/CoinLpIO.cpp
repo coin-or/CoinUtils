@@ -542,7 +542,7 @@ void CoinLpIO::checkRowNames()
       if (findHash(rName, 0) != -1) {
         setDefaultRowNames();
         char printBuffer[512];
-        sprintf(printBuffer, "### CoinLpIO::checkRowNames(): ranged constraint %d has a name %s identical to another constraint name or objective function name.\nUse getPreviousNames() to get the old row names.\nNow using default row names.", i, rName);
+        snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::checkRowNames(): ranged constraint %d has a name %s identical to another constraint name or objective function name.\nUse getPreviousNames() to get the old row names.\nNow using default row names.", i, rName);
         handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                            << CoinMessageEol;
         break;
@@ -1464,7 +1464,7 @@ int CoinLpIO::is_invalid_name(const char *name,
   }
   if (lname > valid_lname) {
     char printBuffer[512];
-    sprintf(printBuffer, "### CoinLpIO::is_invalid_name(): Name %s is too long",
+    snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::is_invalid_name(): Name %s is too long",
       name);
     handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                        << CoinMessageEol;
@@ -1472,7 +1472,7 @@ int CoinLpIO::is_invalid_name(const char *name,
   }
   if (first_is_number(name)) {
     char printBuffer[512];
-    sprintf(printBuffer, "### CoinLpIO::is_invalid_name(): Name %s should not start with a number", name);
+    snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::is_invalid_name(): Name %s should not start with a number", name);
     handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                        << CoinMessageEol;
     return (2);
@@ -1480,7 +1480,7 @@ int CoinLpIO::is_invalid_name(const char *name,
   pos = strspn(name, str_valid);
   if (pos != lname) {
     char printBuffer[512];
-    sprintf(printBuffer, "### CoinLpIO::is_invalid_name(): Name %s contains illegal character '%c'", name, name[pos]);
+    snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::is_invalid_name(): Name %s contains illegal character '%c'", name, name[pos]);
     handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                        << CoinMessageEol;
     return (3);
@@ -1520,7 +1520,7 @@ int CoinLpIO::are_invalid_names(char const *const *const vnames,
     flag = is_invalid_name(vnames[i], is_ranged);
     if (flag) {
       char printBuffer[512];
-      sprintf(printBuffer, "### CoinLpIO::are_invalid_names(): Invalid name: vnames[%d]: %s",
+      snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::are_invalid_names(): Invalid name: vnames[%d]: %s",
         i, vnames[i]);
       handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                          << CoinMessageEol;
@@ -2048,7 +2048,7 @@ void CoinLpIO::readLp()
         icol = findHash(buff, 1);
         if (icol < 0) {
           char printBuffer[512];
-          sprintf(printBuffer, "### CoinLpIO::readLp(): Variable %s does not appear in objective function or constraints", buff);
+          snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): Variable %s does not appear in objective function or constraints", buff);
           handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                              << CoinMessageEol;
           insertHash(buff, 1);
@@ -2169,7 +2169,7 @@ void CoinLpIO::readLp()
 
         if (icol < 0) {
           char printBuffer[512];
-          sprintf(printBuffer, "### CoinLpIO::readLp(): Integer variable %s does not appear in objective function or constraints", buff);
+          snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): Integer variable %s does not appear in objective function or constraints", buff);
           handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                              << CoinMessageEol;
           insertHash(buff, 1);
@@ -2207,7 +2207,7 @@ void CoinLpIO::readLp()
 
         if (icol < 0) {
           char printBuffer[512];
-          sprintf(printBuffer, "### CoinLpIO::readLp(): Binary variable %s does not appear in objective function or constraints", buff);
+          snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): Binary variable %s does not appear in objective function or constraints", buff);
           handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                              << CoinMessageEol;
           insertHash(buff, 1);
@@ -2247,7 +2247,7 @@ void CoinLpIO::readLp()
 
         if (icol < 0) {
           char printBuffer[512];
-          sprintf(printBuffer, "### CoinLpIO::readLp(): Semi-continuous variable %s does not appear in objective function or constraints", buff);
+          snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): Semi-continuous variable %s does not appear in objective function or constraints", buff);
           handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                              << CoinMessageEol;
           insertHash(buff, 1);
@@ -2301,11 +2301,12 @@ void CoinLpIO::readLp()
                   if (buff[length - 1] == ':') {
                     goodLine = 1;
                     // merge to get rid of space
-                    char temp[200];
-                    strcpy(temp, buff);
+                    char temp[2048];
+                    snprintf(temp, sizeof(temp), "%s", buff);
                     fscanfLpIO(buff); // try again
-                    strcat(temp, buff);
-                    strcpy(buff, temp);
+                    strncat(temp, buff, sizeof(temp) - strlen(temp) - 1);
+                    strncpy(buff, temp, sizeof(buff) - 1);
+                    buff[sizeof(buff) - 1] = '\0';
                     if (maybeSetName) {
                       // get rid of error
                       numberBad--;
@@ -2386,11 +2387,11 @@ void CoinLpIO::readLp()
                 } else {
                   // no match - assume start of next set
                   if (!numberBad) {
-                    sprintf(printBuffer, "### CoinLpIO::readLp(): Variable %s not found or no weight",
+                    snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): Variable %s not found or no weight",
                       buff);
                     handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                                        << CoinMessageEol;
-                    sprintf(printBuffer,
+                    snprintf(printBuffer, sizeof(printBuffer),
                       "Assuming next set name - consider no set names or use setnn:S1:: (no spaces)");
                     handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                                        << CoinMessageEol;
@@ -2407,7 +2408,7 @@ void CoinLpIO::readLp()
           if (!goodLine) {
             // print bad line
             setType = 3;
-            sprintf(printBuffer, "### CoinLpIO::readLp(): bad SOS item %s", buff);
+            snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): bad SOS item %s", buff);
             handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                                << CoinMessageEol;
             numberBad++;
@@ -2418,7 +2419,7 @@ void CoinLpIO::readLp()
         if (setType == 1 || setType == 2) {
           if (!numberEntries) {
             // empty set - error
-            sprintf(printBuffer, "### CoinLpIO::readLp(): set %d is empty", numberSets_);
+            snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): set %d is empty", numberSets_);
             handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                                << CoinMessageEol;
           } else {
@@ -2441,7 +2442,7 @@ void CoinLpIO::readLp()
               CoinSosSet *newSet = new CoinSosSet(numberEntries, which, weights, setType);
               set[numberSets_++] = newSet;
             } else {
-              sprintf(printBuffer, "### CoinLpIO::readLp(): set %d has duplicate weights",
+              snprintf(printBuffer, sizeof(printBuffer), "### CoinLpIO::readLp(): set %d has duplicate weights",
                 numberSets_);
               handler_->message(COIN_GENERAL_WARNING, messages_) << printBuffer
                                                                  << CoinMessageEol;
