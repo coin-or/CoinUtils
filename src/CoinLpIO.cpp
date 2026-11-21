@@ -3258,15 +3258,32 @@ int CoinLpIO::newCardLpIO() const
       return 0;
     int length = strlen(inputBuffer_);
     if (length == 1023) {
-      // find first space after 900
+      // Line longer than the buffer: split it at a blank and carry the rest
+      // over to the next call. Prefer the first blank after column 900; a
+      // field crossing that column may be longer than a valid name, so fall
+      // back to the last blank before it, and give up only when the whole
+      // buffer is one field.
       char * space = strchr(inputBuffer_+900,' ');
-      assert (space);
+      if (!space)
+        space = strchr(inputBuffer_+900,'\t');
+      for (char * p = inputBuffer_+899; !space && p > inputBuffer_; p--) {
+        if (*p == ' ' || *p == '\t')
+          space = p;
+      }
+      if (!space) {
+        memcpy(originalBuffer_, inputBuffer_, length + 1);
+        char str[256];
+        snprintf(str, sizeof(str),
+          "### ERROR: line %d has a field longer than 1000 characters",
+          lineNumber_);
+        CoinLpIOError(str, "newCardLpIO", "CoinLpIO", __FILE__, __LINE__);
+      }
       // copy rest
       strcpy(fakeBuffer_,space+1);
       space[1] = '\n';
       space[2] = '\0';
       fakeBufferLength_ = strlen(fakeBuffer_);
-      assert (fakeBufferLength_<=130);
+      assert (fakeBufferLength_<1023);
     } else {
       // complete line in - make sure \n at end
       int usefulChar;
