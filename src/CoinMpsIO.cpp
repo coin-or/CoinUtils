@@ -1667,16 +1667,19 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
     cardReader_->nextField();
     // Fudge for what ever code has OBJSENSE
     if (!strncmp(cardReader_->card(), "OBJSENSE", 8)) {
-      // Correct format has min/max on next card
+      // Correct format has min/max on next card, but some codes put it on
+      // the same card.  In that case read it before nextField(), which
+      // overwrites the card buffer (otherwise MAX is lost if the next card is
+      // longer than this one, e.g. OBJNAME or a comment).
       const char *thisCard = cardReader_->card();
       char temp[80];
       cardReader_->strcpyAndCompress(temp, cardReader_->card(), sizeof(temp));
-      bool onSameCard = false;
       if (strlen(temp)>10) {
-	onSameCard = true;
 	thisCard += 8; // move on
+      } else {
+	cardReader_->nextField();
+	thisCard = cardReader_->card();
       }
-      cardReader_->nextField();
       int i;
       int direction = 0;
       for (i = 0; i < 20; i++) {
@@ -1698,21 +1701,23 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
 	  printf("MIN found after OBJSENSE - default minimize\n");
 	}
       }
-      if (!onSameCard)
-	cardReader_->nextField();
+      // move past the OBJSENSE card (or the card with min/max)
+      cardReader_->nextField();
     }
     // Fudge for what ever code has OBJNAME
     if (!strncmp(cardReader_->card(), "OBJNAME", 7)) {
-      // Correct format has objective name on next card
+      // Correct format has objective name on next card, but it may be on
+      // the same card.  As for OBJSENSE, take it before nextField().
       const char *thisCard = cardReader_->card();
       char temp[80];
       cardReader_->strcpyAndCompress(temp, cardReader_->card(), sizeof(temp));
-      bool onSameCard = false;
       if (strlen(temp)>9) {
-	onSameCard = true;
 	thisCard += 7; // move on
+      } else {
+	cardReader_->nextField();
+	thisCard = cardReader_->card();
       }
-      cardReader_->nextField();
+      free(objectiveName_);
       objectiveName_ =strdup(thisCard);
       int length = strlen(thisCard);
       int k = 0;
@@ -1728,8 +1733,8 @@ int CoinMpsIO::readMps(int &numberSets, CoinSet **&sets)
           objectiveName_);
 	gotNrow = true;
       }
-      if (!onSameCard)
-	cardReader_->nextField();
+      // move past the OBJNAME card (or the card with the name)
+      cardReader_->nextField();
     }
     if (cardReader_->whichSection() != COIN_ROW_SECTION) {
       handler_->message(COIN_MPS_BADIMAGE, messages_) << cardReader_->cardNumber()
