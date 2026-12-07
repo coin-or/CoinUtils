@@ -2766,7 +2766,7 @@ void CoinLpIO::readLp()
   if (objsense == -1) {
     handler_->message(COIN_GENERAL_INFO, messages_) << " CoinLpIO::readLp(): Maximization problem reformulated as minimization"
                                                     << CoinMessageEol;
-    for (int j = 0; j < num_objectives_; j++) {
+    for (int j = 0; j < num_objectives; j++) {
       objectiveOffset_[j] = -objectiveOffset_[j];
     }
     wasMaximization_ = -1;
