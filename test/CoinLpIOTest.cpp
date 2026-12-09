@@ -16,6 +16,7 @@
 #include "CoinLpIO.hpp"
 #include "CoinFloatEqual.hpp"
 #include <string.h>
+#include <cstdio>
 //#############################################################################
 
 //--------------------------------------------------------------------------
@@ -360,6 +361,33 @@ CoinLpIOUnitTest(const std::string& lpDir)
             assert( siC1rhs == siC1.getRightHandSide() );
             assert( siC1rr  == siC1.getRowRange() );
          }
+      }
+   }
+   // Test the objective constant: CoinLpIO stores minus the constant of the
+   // minimization problem it reads, which for a maximization problem is the
+   // negated objective; writing the problem and reading it again keeps it
+   {
+      const char *sense[2] = { "Minimize", "Maximize" };
+      const char *fn = "CoinLpIOTestOffset.lp";
+      const char *fn2 = "CoinLpIOTestOffset2.lp";
+      for (int s = 0; s < 2; s++) {
+         FILE *fp = fopen(fn, "w");
+         assert( fp != NULL );
+         fprintf(fp, "%s\n obj: 2 x + y + 5\nSubject To\n c1: x + y <= 3\nBounds\n x <= 1\nEnd\n",
+                 sense[s]);
+         fclose(fp);
+         CoinLpIO m;
+         m.readLp(fn);
+         assert( m.wasMaximization() == (s == 1) );
+         assert( m.getObjCoefficients()[0] == (s == 0 ? 2.0 : -2.0) );
+         assert( m.objectiveOffset() == (s == 0 ? -5.0 : 5.0) );
+         m.writeLp(fn2);
+         CoinLpIO m2;
+         m2.readLp(fn2);
+         assert( m2.getObjCoefficients()[0] == m.getObjCoefficients()[0] );
+         assert( m2.objectiveOffset() == m.objectiveOffset() );
+         remove(fn);
+         remove(fn2);
       }
    }
 }

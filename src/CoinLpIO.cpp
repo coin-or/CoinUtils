@@ -1091,11 +1091,13 @@ int CoinLpIO::writeLp(FILE *fp, const bool useRowNames)
       }
     }
 
-    if ((cnt_print > 0) && (objectiveOffset_[k] > lp_eps)) {
+    // the offset is stored as minus the constant (see read_monom_obj)
+    double constant = -objectiveOffset_[k];
+    if ((cnt_print > 0) && (constant > lp_eps)) {
       fprintf(fp, " +");
     }
-    if (fabs(objectiveOffset_[k]) > lp_eps) {
-      out_coeff(fp, objectiveOffset_[k], 1);
+    if (fabs(constant) > lp_eps) {
+      out_coeff(fp, constant, 1);
       cnt_print++;
     }
     if ((cnt_print == 0) || (cnt_print % numberAcross != 0)) {
@@ -2766,7 +2768,7 @@ void CoinLpIO::readLp()
   if (objsense == -1) {
     handler_->message(COIN_GENERAL_INFO, messages_) << " CoinLpIO::readLp(): Maximization problem reformulated as minimization"
                                                     << CoinMessageEol;
-    for (int j = 0; j < num_objectives_; j++) {
+    for (int j = 0; j < num_objectives; j++) {
       objectiveOffset_[j] = -objectiveOffset_[j];
     }
     wasMaximization_ = -1;
