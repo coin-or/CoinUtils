@@ -358,7 +358,9 @@ CoinMemcpyN(const T *from, const CoinByteArray size, T *to)
   }
 #endif
 #else
-  CoinCopyN(from, size, to);
+  // CoinCopyN counts in CoinBigIndex, as does the loop for other compilers
+  // above.
+  CoinCopyN(from, static_cast< CoinBigIndex >(size), to);
 #endif
 }
 #else
