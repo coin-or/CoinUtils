@@ -4367,12 +4367,12 @@ int CoinMpsIO::writeMps(const char *filename, int compression,
   if (strcmp(problemName_, "") == 0) {
     line.append("BLANK   ");
   } else {
-    if (strlen(problemName_) >= 8) {
-      line.append(problemName_, 8);
-    } else {
-      line.append(problemName_);
+    // Write the whole name, in fixed format too. Names longer than 8
+    // characters on the NAME card are common in fixed-format files, and
+    // the reader takes the whole first word after NAME.
+    line.append(problemName_);
+    if (strlen(problemName_) < 8)
       line.append(8 - strlen(problemName_), ' ');
-    }
   }
   if (freeFormat && (formatType & 7) != 2)
     line.append("  FREE");
