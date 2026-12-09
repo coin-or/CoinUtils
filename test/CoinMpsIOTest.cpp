@@ -12,6 +12,7 @@
 #endif
 
 #include <cassert>
+#include <cstdio>
 
 #include "CoinMpsIO.hpp"
 #include "CoinFloatEqual.hpp"
@@ -39,6 +40,35 @@ CoinMpsIOUnitTest(const std::string & mpsDir)
     assert( !strcmp( m.rhsName_ , ""));
     assert( !strcmp( m.rangeName_ , ""));
     assert( !strcmp( m.boundName_ , ""));
+  }
+  
+  // The problem name is written in full on the NAME card, in fixed and in
+  // free format, and read back unchanged (Osi #80).
+  {
+    const char *names[] = { "short", "myproblem", "a_rather_long_problem_name" };
+    int start[2] = { 0, 1 };
+    int index[1] = { 0 };
+    double value[1] = { 1.0 };
+    CoinPackedMatrix matrix(true, 1, 1, 1, value, index, start, NULL);
+    double collb[1] = { 0.0 }, colub[1] = { 1.0 }, obj[1] = { 1.0 };
+    double rowlb[1] = { 0.0 }, rowub[1] = { 1.0 };
+    for (int iName = 0; iName < 3; iName++) {
+      for (int formatType = 0; formatType < 2; formatType++) {
+        CoinMpsIO w;
+        w.messageHandler()->setLogLevel(0);
+        w.setMpsData(matrix, COIN_DBL_MAX, collb, colub, obj, NULL,
+          rowlb, rowub, (const char *const *)NULL, (const char *const *)NULL);
+        w.setProblemName(names[iName]);
+        int rc = w.writeMps("CoinMpsIoName.mps", 0, formatType);
+        assert( rc == 0 );
+        CoinMpsIO r;
+        r.messageHandler()->setLogLevel(0);
+        rc = r.readMps("CoinMpsIoName");
+        assert( rc == 0 );
+        assert( !strcmp( r.getProblemName() , names[iName]) );
+      }
+    }
+    remove("CoinMpsIoName.mps");
   }
   
   
