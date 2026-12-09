@@ -3350,6 +3350,29 @@ CoinFactorization &CoinFactorization::operator=(const CoinFactorization &other)
 }
 void CoinFactorization::gutsOfCopy(const CoinFactorization &other)
 {
+  if (other.status_ != 0) {
+    /* No usable factorization (none yet, or the last one failed: singular,
+       out of space or past the time limit). factor() finishes the arrays
+       (cleanup()) only when it succeeds, so after a failure some are
+       missing, and copying them would read NULL pointers. Copy the settings
+       only; the copy is empty, as a new factorization is. */
+    gutsOfInitialize(4);
+    areaFactor_ = other.areaFactor_;
+    pivotTolerance_ = other.pivotTolerance_;
+    zeroTolerance_ = other.zeroTolerance_;
+#ifndef COIN_FAST_CODE
+    slackValue_ = other.slackValue_;
+#endif
+    messageLevel_ = other.messageLevel_;
+    maximumPivots_ = other.maximumPivots_;
+    numberTrials_ = other.numberTrials_;
+    relaxCheck_ = other.relaxCheck_;
+    denseThreshold_ = other.denseThreshold_;
+    biasLU_ = other.biasLU_;
+    doForrestTomlin_ = other.doForrestTomlin_;
+    status_ = other.status_;
+    return;
+  }
   int lengthU = other.lengthAreaU_ + EXTRA_U_SPACE;
   elementU_.allocate(other.elementU_, lengthU * CoinSizeofAsInt(CoinFactorizationDouble));
   indexRowU_.allocate(other.indexRowU_, lengthU * CoinSizeofAsInt(int));
