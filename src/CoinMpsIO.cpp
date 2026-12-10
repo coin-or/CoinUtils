@@ -3190,7 +3190,9 @@ int CoinMpsIO::readGMPL(const char *modelName, const char *dataName, bool keepNa
   if (coin_glp_prob){
      *coin_glp_prob = g_prob;
   }else{
-     glp_free(g_prob);
+     // glp_delete_prob, not glp_free: glp_free only releases the problem
+     // object itself and leaks its rows, columns and memory pools.
+     glp_delete_prob(g_prob);
   }
   return 0;
 }
