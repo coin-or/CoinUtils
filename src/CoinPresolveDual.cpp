@@ -385,10 +385,24 @@ const CoinPresolveAction
 	  if (value!=1.0)
 	    possible = false;
 	}
+	// Raising the cheapest columns to meet the row's lower bound and
+	// fixing the others at their lower bounds is only optimal if every
+	// column would rather sit at its lower bound (cost >= 0) and has a
+	// positive coefficient. The loop that set allSingletons can stop
+	// early, so check that every column is a singleton with a finite
+	// lower bound here, and leave prohibited columns (SOS members) alone.
+	if (cost[icol] < 0.0 || value <= 0.0 || hincol[icol] != 1 ||
+	    clo[icol] <= -ekkinf || prob->colProhibited2(icol))
+	  possible = false;
 	if (clo[icol])
 	  dlo -= clo[icol]*value;
       }
       if (nIntegers&&nIntegers<hinrow[i])
+	possible = false;
+      // With integer columns (coefficients 1) only a whole amount can be
+      // raised.
+      if (possible && nIntegers && dlo > 1.0e-9 &&
+	  fabs(dlo - floor(dlo + 0.5)) > 1.0e-9)
 	possible = false;
       if (possible) {
 	while (dlo>1.0e-9) {
