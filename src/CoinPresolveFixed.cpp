@@ -819,12 +819,30 @@ void transferCosts (CoinPresolveMatrix *prob)
       const int &i = hrow[jsstrt];
       if (rlo[i] == rup[i]) {
         const double ratio = cost[js] / colels[jsstrt];
+        const CoinBigIndex &istrt = mrstrt[i];
+        const CoinBigIndex iend = istrt + hinrow[i];
+        /*
+  Skip the transfer if it would make the other costs in the row much larger
+  than they are now (the test implied_free_action uses). Otherwise the
+  original costs can be lost to round-off: a cost of 1e14 on a coefficient of
+  0.001, moved onto columns with coefficient 1, gives them costs near -1e17,
+  and next to that any cost below 16 rounds away.
+*/
+        double maxOldCost = 0.0;
+        double maxNewCost = 0.0;
+        for (CoinBigIndex jj = istrt; jj < iend; jj++) {
+          const int j = hcol[jj];
+          if (j != js) {
+            maxOldCost = CoinMax(maxOldCost, fabs(cost[j]));
+            maxNewCost = CoinMax(maxNewCost, fabs(cost[j] - ratio * rowels[jj]));
+          }
+        }
+        if (maxNewCost > 1000.0 * (maxOldCost + 1.0) && maxOldCost)
+          continue;
         bias += rlo[i] * ratio;
 #ifdef TRY_MOVING_INTEGER_COSTS
 	used[js] = 1;
 #endif
-        const CoinBigIndex &istrt = mrstrt[i];
-        const CoinBigIndex iend = istrt + hinrow[i];
         for (CoinBigIndex jj = istrt; jj < iend; jj++) {
           int j = hcol[jj];
           double aij = rowels[jj];
