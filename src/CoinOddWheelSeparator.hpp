@@ -21,6 +21,7 @@
 #define COINODDWHEELSEPARATOR_HPP
 
 #include "CoinUtilsConfig.h"
+#include <cstddef>
 #include <vector>
 
 class CoinConflictGraph;

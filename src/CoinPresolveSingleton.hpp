@@ -4,6 +4,8 @@
 
 #ifndef CoinPresolveSingleton_H
 #define CoinPresolveSingleton_H
+
+#include "CoinPresolveMatrix.hpp"
 #define SLACK_DOUBLETON 2
 #define SLACK_SINGLETON 8
 

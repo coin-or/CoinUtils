@@ -5,6 +5,8 @@
 #ifndef CoinPresolveEmpty_H
 #define CoinPresolveEmpty_H
 
+#include "CoinPresolveMatrix.hpp"
+
 /*! \file
 
   Drop/reinsert empty rows/columns.

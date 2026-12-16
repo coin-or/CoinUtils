@@ -4,6 +4,8 @@
 
 #ifndef CoinPresolveTripleton_H
 #define CoinPresolveTripleton_H
+
+#include "CoinPresolveMatrix.hpp"
 #define TRIPLETON 11
 /** We are only going to do this if it does not increase number of elements?.
     It could be generalized to more than three but it seems unlikely it would
