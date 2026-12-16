@@ -309,6 +309,22 @@ void CoinPackedVectorBase::clearBase() const
   testedDuplicateIndex_ = false;
 }
 
+//-----------------------------------------------------------------------------
+
+void CoinPackedVectorBase::moveBaseFrom(CoinPackedVectorBase &rhs)
+{
+  if (this == &rhs)
+    return;
+  delete indexSetPtr_;
+  indexSetPtr_ = rhs.indexSetPtr_;
+  rhs.indexSetPtr_ = NULL;
+  maxIndex_ = rhs.maxIndex_;
+  minIndex_ = rhs.minIndex_;
+  testForDuplicateIndex_ = rhs.testForDuplicateIndex_;
+  testedDuplicateIndex_ = rhs.testedDuplicateIndex_;
+  rhs.clearBase();
+}
+
 //#############################################################################
 
 /* vi: softtabstop=2 shiftwidth=2 expandtab tabstop=2

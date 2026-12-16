@@ -464,6 +464,8 @@ CoinPackedVector::CoinPackedVector(CoinPackedVector &&rhs) noexcept
   rhs.origIndices_ = nullptr;
   rhs.nElements_ = 0;
   rhs.capacity_ = 0;
+  // The duplicate-index settings and the index set go with the data
+  moveBaseFrom(rhs);
 }
 
 //-----------------------------------------------------------------------------
@@ -484,8 +486,8 @@ CoinPackedVector &CoinPackedVector::operator=(CoinPackedVector &&rhs) noexcept
     rhs.origIndices_ = nullptr;
     rhs.nElements_ = 0;
     rhs.capacity_ = 0;
-    // Reset base class cache
-    clearIndexSet();
+    // The duplicate-index settings and the index set go with the data
+    moveBaseFrom(rhs);
   }
   return *this;
 }

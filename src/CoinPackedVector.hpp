@@ -159,7 +159,10 @@ public:
        <code>testForDuplicateIndex</code> setting, and affter copying the data
        it acts accordingly. */
   CoinPackedVector &operator=(const CoinPackedVector &);
-  /** Move assignment operator. */
+  /** Move assignment operator. <br>
+       This vector takes over \p rhs's data together with its
+       <code>testForDuplicateIndex</code> setting (unlike the copy
+       assignment, which keeps the current setting). \p rhs is left empty. */
   CoinPackedVector &operator=(CoinPackedVector &&rhs) noexcept;
   /** Assignment operator from a CoinPackedVectorBase. <br>
        <strong>NOTE</strong>: This operator keeps the current
@@ -312,7 +315,10 @@ public:
     bool testForDuplicateIndex = COIN_DEFAULT_VALUE_FOR_DUPLICATE);
   /** Copy constructor. */
   CoinPackedVector(const CoinPackedVector &);
-  /** Move constructor. */
+  /** Move constructor. <br>
+       Takes over \p rhs's data together with its
+       <code>testForDuplicateIndex</code> setting, as the copy constructor
+       copies it. \p rhs is left empty. */
   CoinPackedVector(CoinPackedVector &&rhs) noexcept;
   /** Copy constructor <em>from a PackedVectorBase</em>. */
   CoinPackedVector(const CoinPackedVectorBase &rhs);

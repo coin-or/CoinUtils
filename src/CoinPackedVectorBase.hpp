@@ -240,6 +240,12 @@ protected:
   /// Delete the indexSet
   void clearIndexSet() const;
   void clearBase() const;
+  /** Take over \p rhs's index set, minimum and maximum index and
+      duplicate-index test settings, for a vector that takes over \p rhs's
+      data (move construction and move assignment). \p rhs is left with the
+      state of an empty vector and keeps its <code>testForDuplicateIndex</code>
+      setting. */
+  void moveBaseFrom(CoinPackedVectorBase &rhs);
   void copyMaxMinIndex(const CoinPackedVectorBase &x) const
   {
     maxIndex_ = x.maxIndex_;
