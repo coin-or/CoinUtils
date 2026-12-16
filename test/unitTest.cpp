@@ -167,6 +167,7 @@ int main (int argc, const char *argv[])
   else
   { allOK = false ;
     testingMessage( "ERROR" ) ; }
+#ifndef COIN_FAST_CODE
   testingMessage( "; NaN value: " ) ;
   checkVal = checkVal/checkVal ;
   if (CoinIsnan(checkVal))
@@ -174,7 +175,7 @@ int main (int argc, const char *argv[])
   else
   { allOK = false ;
     testingMessage( "ERROR.\n" ) ; }
-
+#endif
   if (netlibDir != "" && mpsDir != "" && testModel != ""){
      testingMessage( "Testing CoinModel\n" );
      CoinModelUnitTest(mpsDir,netlibDir,testModel);
