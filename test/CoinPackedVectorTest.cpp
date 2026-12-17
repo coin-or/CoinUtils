@@ -7,6 +7,8 @@
 #endif
 
 #include <cassert>
+#include <utility>
+#include <vector>
 
 #include "CoinPragma.hpp"
 #include "CoinFloatEqual.hpp"
@@ -1041,6 +1043,73 @@ CoinPackedVectorUnitTest()
     assert( incr );
 
   } 
+
+  {
+    // Moving a vector takes its duplicate-index setting and its index set
+    // along with its data, and leaves the source a valid empty vector
+    // (CoinUtils #297).
+    const int ne = 4;
+    int inx[ne] = { 1, 3, 4, 7 };
+    double el[ne] = { 1.2, 3.4, 5.6, 7.8 };
+
+    // Test off: the moved-to vector has it off too, as a copy does
+    CoinPackedVector off;
+    off.setVector(ne, inx, el, false);
+    assert( !off.testForDuplicateIndex() );
+    CoinPackedVector movedOff(std::move(off));
+    assert( !movedOff.testForDuplicateIndex() );
+    assert( movedOff.getNumElements()==ne );
+    assert( movedOff.getMaxIndex()==7 );
+    assert( movedOff.getMinIndex()==1 );
+
+    // std::vector moves its elements when it grows
+    std::vector< CoinPackedVector > vecs;
+    for (i = 0; i < 100; i++) {
+      CoinPackedVector v;
+      v.setVector(ne, inx, el, false);
+      vecs.push_back(v);
+    }
+    for (i = 0; i < 100; i++)
+      assert( !vecs[i].testForDuplicateIndex() );
+
+    // Test on: the moved-to vector has it on, with a usable index set
+    CoinPackedVector on;
+    on.setVector(ne, inx, el, true);
+    CoinPackedVector movedOn(std::move(on));
+    assert( movedOn.testForDuplicateIndex() );
+    assert( movedOn.isExistingIndex(3) );
+    assert( !movedOn.isExistingIndex(2) );
+    assert( movedOn[4]==5.6 );
+    // The source is empty and has no index set left from the moved data
+    assert( on.getNumElements()==0 );
+    assert( !on.isExistingIndex(3) );
+    on.insert(3, 1.0);
+    assert( on.getNumElements()==1 );
+    assert( on[3]==1.0 );
+
+    // Move assignment: the setting goes with the data here too
+    CoinPackedVector dest;
+    dest.setVector(2, inx, el, true);
+    CoinPackedVector src;
+    src.setVector(ne, inx, el, false);
+    dest = std::move(src);
+    assert( !dest.testForDuplicateIndex() );
+    assert( dest.getNumElements()==ne );
+    assert( dest.getMaxIndex()==7 );
+
+    CoinPackedVector src2;
+    src2.setVector(ne, inx, el, true);
+    CoinPackedVector dest2;
+    dest2.setVector(2, inx, el, false);
+    dest2 = std::move(src2);
+    assert( dest2.testForDuplicateIndex() );
+    assert( dest2.isExistingIndex(7) );
+    assert( dest2[7]==7.8 );
+    assert( src2.getNumElements()==0 );
+    assert( !src2.isExistingIndex(7) );
+    src2.insert(7, 2.0);
+    assert( src2[7]==2.0 );
+  }
 
 }
 
