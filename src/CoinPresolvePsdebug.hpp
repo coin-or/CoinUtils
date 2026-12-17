@@ -5,6 +5,9 @@
 #ifndef CoinPresolvePsdebug_H
 #define CoinPresolvePsdebug_H
 
+class CoinPresolveMatrix;
+class CoinPostsolveMatrix;
+
 /*
   The current idea of the relation between PRESOLVE_DEBUG and
   PRESOLVE_CONSISTENCY is that PRESOLVE_CONSISTENCY triggers the consistency

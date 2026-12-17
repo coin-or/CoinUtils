@@ -5,6 +5,8 @@
 #ifndef CoinPresolveDoubleton_H
 #define CoinPresolveDoubleton_H
 
+#include "CoinPresolveMatrix.hpp"
+
 #define DOUBLETON 5
 
 /*! \class doubleton_action

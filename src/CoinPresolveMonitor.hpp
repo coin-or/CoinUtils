@@ -2,6 +2,12 @@
 #ifndef CoinPresolveMonitor_H
 #define CoinPresolveMonitor_H
 
+#include "CoinUtilsConfig.h"
+
+class CoinPresolveMatrix;
+class CoinPostsolveMatrix;
+class CoinPackedVector;
+
 /*!
   \brief Monitor a row or column for modification
 

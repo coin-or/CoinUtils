@@ -5,6 +5,8 @@
 #ifndef CoinPresolveImpliedFree_H
 #define CoinPresolveImpliedFree_H
 
+#include "CoinPresolveMatrix.hpp"
+
 /*!
   \file
 */

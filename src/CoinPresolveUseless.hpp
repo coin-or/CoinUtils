@@ -4,6 +4,8 @@
 
 #ifndef CoinPresolveUseless_H
 #define CoinPresolveUseless_H
+
+#include "CoinPresolveMatrix.hpp"
 #define USELESS 20
 
 class COINUTILSLIB_EXPORT useless_constraint_action : public CoinPresolveAction {

@@ -4,6 +4,8 @@
 
 #ifndef CoinPresolveFixed_H
 #define CoinPresolveFixed_H
+
+#include "CoinPresolveMatrix.hpp"
 #define FIXED_VARIABLE 1
 
 /*! \class remove_fixed_action

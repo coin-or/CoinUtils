@@ -6,6 +6,8 @@
 #ifndef CoinPresolveDual_H
 #define CoinPresolveDual_H
 
+#include "CoinPresolveMatrix.hpp"
+
 /*! \class remove_dual_action
     \brief Attempt to fix variables by bounding reduced costs
 

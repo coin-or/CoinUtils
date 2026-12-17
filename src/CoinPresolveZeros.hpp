@@ -5,6 +5,8 @@
 #ifndef CoinPresolveZeros_H
 #define CoinPresolveZeros_H
 
+#include "CoinPresolveMatrix.hpp"
+
 /*! \file
 
   Drop/reintroduce explicit zeros.
