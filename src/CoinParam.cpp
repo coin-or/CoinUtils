@@ -18,6 +18,23 @@
 #include "CoinParam.hpp"
 #include "CoinFinite.hpp"
 
+namespace {
+/*
+  readValue() found a command where a value should be: say what was expected.
+*/
+std::string missingValueMessage(const CoinParam &param)
+{
+  std::ostringstream buffer;
+  buffer << "Parameter '" << param.name() << "' needs a value";
+  if (param.type() == CoinParam::paramKwd) {
+    buffer << ". " << param.printKwds();
+  } else {
+    buffer << std::endl;
+  }
+  return buffer.str();
+}
+}
+
 /*
   Constructors and destructors
 
@@ -722,11 +739,13 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
       }
       return 2;
    }
-   // not sure about this
    if (field[0] == '-') {
       value = "";
-      // This is a command, put back on queue
+      // This is a command, put back on queue. An action's value is optional;
+      // any other parameter needs one.
       inputQueue.push_front(field);
+      if (message && type_ != paramAct)
+         *message = missingValueMessage(*this);
       return 1;
    }
 
@@ -763,7 +782,8 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
       std::ostringstream buffer;
       buffer << "Parameter '" << name_ << "' has value " << valueString()
              << std::endl;
-      *message = buffer.str();
+      if (message)
+         *message = buffer.str();
       return 2;
    }
 
@@ -789,10 +809,18 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
    ss >> value;
    if (!ss.fail() && !ss.get(c)){
       return 0;
+   } else if (field[0] == '-') {
+      // Not a (negative) number but a command: the value is missing. Put
+      // the command back on the queue.
+      inputQueue.push_front(field);
+      if (message)
+         *message = missingValueMessage(*this);
+      return 1;
    } else if (definedKwds_.size()==0) {
       std::ostringstream buffer;
       buffer << "Illegal parameter value " << field << std::endl;
-      *message = buffer.str();
+      if (message)
+         *message = buffer.str();
       return 1;
    } else {
      // see if we can match
@@ -838,7 +866,8 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
 	 }
 	 std::ostringstream buffer;
 	 buffer << "Illegal parameter value " << field << std::endl;
-	 *message = buffer.str();
+	 if (message)
+	    *message = buffer.str();
 	 return 1;
 	 break;
        }
@@ -858,7 +887,8 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
       std::ostringstream buffer;
       buffer << "Parameter '" << name_ << "' has value " << valueString()
              << std::endl;
-      *message = buffer.str();
+      if (message)
+         *message = buffer.str();
       return 2;
    }
    //I think it a bit harsh not to allow negative numbers!
@@ -883,10 +913,18 @@ int CoinParam::readValue(std::deque<std::string> &inputQueue,
    ss >> value;
    if (!ss.fail() && !ss.get(c)){
       return 0;
+   } else if (field[0] == '-') {
+      // Not a (negative) number but a command: the value is missing. Put
+      // the command back on the queue.
+      inputQueue.push_front(field);
+      if (message)
+         *message = missingValueMessage(*this);
+      return 1;
    } else {
       std::ostringstream buffer;
       buffer << "Illegal parameter value " << field << std::endl;
-      *message = buffer.str();
+      if (message)
+         *message = buffer.str();
       return 1;
    }
 }

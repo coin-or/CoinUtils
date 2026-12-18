@@ -662,18 +662,20 @@ void processFile(std::string &fileName, std::string dirName,
                  bool *fileExists){
 
    if (fileName == "--" || fileName == "stdin"){
-      // This is for the case of stdin
+      // This is for the case of stdin (no directory in front of it)
       fileName = "-";
       if (fileExists != NULL){
          *fileExists = true;
       }
+      return;
    } 
    if (fileName == "stdin_lp"){
-      // This is for the case of stdin
+      // This is for the case of stdin (no directory in front of it)
       fileName = "-lp";
       if (fileExists != NULL){
          *fileExists = true;
       }
+      return;
    } 
 
    if (fileName == "$" || fileName == ""){
