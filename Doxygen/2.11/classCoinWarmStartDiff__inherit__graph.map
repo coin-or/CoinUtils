@@ -1,0 +1,10 @@
+<map id="CoinWarmStartDiff" name="CoinWarmStartDiff">
+<area shape="rect" id="node1" title="Abstract base class for warm start ‘diff’ objects." alt="" coords="5,154,135,181"/>
+<area shape="rect" id="node2" href="$classCoinWarmStartVectorDiff.html" title=" " alt="" coords="509,16,676,58"/>
+<area shape="rect" id="node3" href="$classCoinWarmStartVectorDiff.html" title=" " alt="" coords="493,154,692,181"/>
+<area shape="rect" id="node4" href="$classCoinWarmStartBasisDiff.html" title="A ‘diff’ between two CoinWarmStartBasis objects." alt="" coords="201,104,364,130"/>
+<area shape="rect" id="node5" href="$classCoinWarmStartDualDiff.html" title="A ‘diff’ between two CoinWarmStartDual objects." alt="" coords="205,154,360,181"/>
+<area shape="rect" id="node6" href="$classCoinWarmStartPrimalDualDiff.html" title="A ‘diff’ between two CoinWarmStartPrimalDual objects." alt="" coords="187,205,379,232"/>
+<area shape="rect" id="node7" href="$classCoinWarmStartVectorDiff.html" title="A ‘diff’ between two CoinWarmStartVector objects." alt="" coords="184,53,381,80"/>
+<area shape="rect" id="node8" href="$classCoinWarmStartVectorPairDiff.html" title=" " alt="" coords="187,307,378,348"/>
+</map>

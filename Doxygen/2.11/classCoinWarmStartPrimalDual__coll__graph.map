@@ -1,0 +1,8 @@
+<map id="CoinWarmStartPrimalDual" name="CoinWarmStartPrimalDual">
+<area shape="rect" id="node1" title="WarmStart information that is only a dual vector." alt="" coords="5,303,179,329"/>
+<area shape="rect" id="node2" href="$classCoinWarmStart.html" title="Abstract base class for warm start information." alt="" coords="66,5,177,32"/>
+<area shape="rect" id="node3" href="$classCoinWarmStartVector.html" title=" " alt="" coords="109,184,257,225"/>
+<area shape="rect" id="node4" href="$classCoinWarmStartVector.html" title="WarmStart information that is only a vector." alt="" coords="159,95,337,121"/>
+<area shape="rect" id="node5" title=" " alt="" coords="214,5,253,32"/>
+<area shape="rect" id="node6" title=" " alt="" coords="278,5,317,32"/>
+</map>

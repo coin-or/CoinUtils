@@ -1,0 +1,27 @@
+<map id="CoinLpIO" name="CoinLpIO">
+<area shape="rect" id="node1" title="Class to read and write Lp files." alt="" coords="1187,968,1264,995"/>
+<area shape="rect" id="node2" href="$classCoinFileInput.html" title="Abstract base class for file input classes." alt="" coords="913,1461,1012,1488"/>
+<area shape="rect" id="node3" href="$classCoinFileIOBase.html" title="Base class for FileIO classes." alt="" coords="529,1563,643,1589"/>
+<area shape="rect" id="node4" title=" " alt="" coords="251,1501,330,1528"/>
+<area shape="rect" id="node14" href="$classCoinMessageHandler.html" title="Base class for message handling." alt="" coords="889,1137,1036,1164"/>
+<area shape="rect" id="node20" title=" " alt="" coords="506,1437,666,1464"/>
+<area shape="rect" id="node5" title=" " alt="" coords="5,1494,129,1535"/>
+<area shape="rect" id="node6" href="$structCoinLpIO_1_1CoinHashLink.html" title=" " alt="" coords="700,336,865,363"/>
+<area shape="rect" id="node7" title=" " alt="" coords="271,499,310,525"/>
+<area shape="rect" id="node9" href="$classCoinMessages.html" title="Class to hold and manipulate an array of massaged messages." alt="" coords="909,640,1017,667"/>
+<area shape="rect" id="node11" href="$classCoinOneMessage.html" title="Class for one massaged message." alt="" coords="523,747,649,773"/>
+<area shape="rect" id="node18" title=" " alt="" coords="496,1025,676,1052"/>
+<area shape="rect" id="node22" href="$classCoinSet.html" title="Very simple class for containing data on set." alt="" coords="552,493,620,520"/>
+<area shape="rect" id="node25" href="$classCoinPackedMatrix.html" title="Sparse Matrix Base Class." alt="" coords="523,800,649,827"/>
+<area shape="rect" id="node8" title=" " alt="" coords="933,1512,993,1539"/>
+<area shape="rect" id="node10" title=" " alt="" coords="267,1076,314,1103"/>
+<area shape="rect" id="node15" title=" " alt="" coords="521,1284,651,1311"/>
+<area shape="rect" id="node12" title=" " alt="" coords="547,544,625,571"/>
+<area shape="rect" id="node13" title=" " alt="" coords="261,860,321,887"/>
+<area shape="rect" id="node21" title=" " alt="" coords="515,1183,657,1209"/>
+<area shape="rect" id="node16" title=" " alt="" coords="235,1269,347,1296"/>
+<area shape="rect" id="node17" title=" " alt="" coords="48,1269,87,1296"/>
+<area shape="rect" id="node19" title=" " alt="" coords="557,1233,615,1260"/>
+<area shape="rect" id="node23" title=" " alt="" coords="267,1184,314,1211"/>
+<area shape="rect" id="node24" title=" " alt="" coords="935,1613,990,1640"/>
+</map>
